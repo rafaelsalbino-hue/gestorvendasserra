@@ -81,9 +81,11 @@ function dentroDeTurno(dest: any): boolean {
 
 // Retorna o rótulo específico de supervisor SENAI para roteamento por unidade+subdivisão
 function supervisorSenaiEsperado(contrato: any): string | null {
-  if (contrato?.entidade !== "SENAI" || !contrato?.unidade_atendimento) return null;
-  const un = String(contrato.unidade_atendimento);
+  if (contrato?.entidade !== "SENAI") return null;
   const sub = String(contrato?.subdivisao ?? "");
+  if (/Consultoria/i.test(sub)) return "Supervisor SENAI — Consultoria";
+  if (!contrato?.unidade_atendimento) return null;
+  const un = String(contrato.unidade_atendimento);
   if (un === "Correia Pinto") return "Supervisor SENAI — Correia Pinto";
   if (un === "Otacílio Costa") return "Supervisor SENAI — Otacílio Costa";
   if (un === "Lages") {
@@ -278,6 +280,7 @@ serve(async (req) => {
       autor_id = null,
       autor_nome = "Usuário",
       texto = "",
+      destinatarios: destinatariosExplicitos = [],
     } = body;
 
     if (!cId) {
@@ -348,9 +351,28 @@ serve(async (req) => {
     }
 
     const candidatos: any[] = [...(backRaw ?? [])];
+    const idsExplicitos: string[] = Array.isArray(destinatariosExplicitos)
+      ? destinatariosExplicitos.filter((v: any) => typeof v === "string" && v.length > 0)
+      : [];
+
+    // Quando o autor escolheu destinatários específicos, a rota automática é ignorada.
+    if (idsExplicitos.length > 0) {
+      candidatos.length = 0;
+      const { data: escolhidos, error: escolhidosErr } = await supabase
+        .from("responsaveis")
+        .select(selectResp)
+        .in("id", idsExplicitos)
+        .eq("ativo", true)
+        .not("whatsapp", "is", null)
+        .neq("whatsapp", "");
+      if (escolhidosErr) {
+        await logFalha(`Erro ao buscar destinatários escolhidos: ${escolhidosErr.message}`);
+      }
+      for (const d of escolhidos ?? []) candidatos.push(d);
+    }
 
     // 2) Agente de Mercado PJ responsável pelo contrato
-    if (contrato.agente_pj_id) {
+    if (idsExplicitos.length === 0 && contrato.agente_pj_id) {
       const { data: pj } = await supabase
         .from("responsaveis")
         .select(selectResp)
@@ -363,27 +385,27 @@ serve(async (req) => {
     }
 
     // 3) Supervisor responsável (por unidade/subdivisão quando aplicável)
-    const supLabel =
-      supervisorSenaiEsperado(contrato) ?? supervisorSesiSaudeEsperado(contrato);
+    const supLabel = supervisorSenaiEsperado(contrato) ?? supervisorSesiSaudeEsperado(contrato);
     // NÃO usar .like() em coluna enum (funcao_responsavel) — o Postgres não tem
     // operador ~~ para enum e a query falha inteira. Filtramos por prefixo em JS.
     const supPrefixo =
       ent === "SENAI" ? "Supervisor SENAI" :
       ent === "SESI Saúde" ? "Supervisor SESI Saúde" :
       "Supervisor SESI Educação";
-    const supQuery = supabase
-      .from("responsaveis")
-      .select(selectResp)
-      .eq("ativo", true)
-      .not("whatsapp", "is", null)
-      .neq("whatsapp", "");
-    const { data: supAll, error: supErr } = await supQuery;
-    if (supErr) await logFalha(`Erro ao buscar supervisor: ${supErr.message}`, "falhou");
-    const supRaw = (supAll ?? []).filter((r: any) => {
-      const f = String(r.funcao ?? "");
-      return supLabel ? f === supLabel : f.startsWith(supPrefixo);
-    });
-    for (const s of supRaw ?? []) candidatos.push(s);
+    if (idsExplicitos.length === 0) {
+      const { data: supAll, error: supErr } = await supabase
+        .from("responsaveis")
+        .select(selectResp)
+        .eq("ativo", true)
+        .not("whatsapp", "is", null)
+        .neq("whatsapp", "");
+      if (supErr) await logFalha(`Erro ao buscar supervisor: ${supErr.message}`, "falhou");
+      const supRaw = (supAll ?? []).filter((r: any) => {
+        const f = String(r.funcao ?? "");
+        return supLabel ? f === supLabel : f.startsWith(supPrefixo);
+      });
+      for (const s of supRaw ?? []) candidatos.push(s);
+    }
 
     // Deduplica por id e exclui o autor do comentário
     const vistos = new Set<string>();
@@ -396,15 +418,12 @@ serve(async (req) => {
     });
 
     if (destinatarios.length === 0) {
-      await logFalha(
-        `Nenhum destinatário elegível para ${ent} (Backoffice "${funcaoBackoffice}" / Agente PJ / Supervisor) — verifique cadastro de WhatsApp e status ativo`,
-        "sem_destinatario",
-      );
+      const motivo = idsExplicitos.length > 0
+        ? `Nenhum dos destinatários selecionados está ativo com WhatsApp cadastrado`
+        : `Nenhum destinatário elegível para ${ent} (Backoffice "${funcaoBackoffice}" / Agente PJ / Supervisor) — verifique cadastro de WhatsApp e status ativo`;
+      await logFalha(motivo, "sem_destinatario");
       return new Response(
-        JSON.stringify({
-          warning: `Nenhum destinatário elegível para ${ent} (Backoffice / PJ / Supervisor).`,
-          resultados: [],
-        }),
+        JSON.stringify({ warning: motivo, resultados: [] }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
