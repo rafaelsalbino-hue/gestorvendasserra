@@ -1,4 +1,6 @@
 import { Badge } from "@/components/ui/badge";
+import { Copy } from "lucide-react";
+import { toast } from "sonner";
 import { KanbanStatusDropdown } from "@/components/kanban/KanbanStatusDropdown";
 import { ETAPA_COLORS, ENTIDADE_BADGE } from "@/components/kanban/statusConfig";
 import { ETAPAS } from "@/types/contracts";
