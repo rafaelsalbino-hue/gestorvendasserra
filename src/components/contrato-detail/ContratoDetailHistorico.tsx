@@ -1,6 +1,7 @@
 import { History } from "lucide-react";
 import { useContratosHistorico } from "@/hooks/useContratosHistorico";
 import { useContratoComentarios } from "@/hooks/useContratoComentarios";
+import { useResponsaveis } from "@/hooks/useResponsaveis";
 
 function fmt(d: string) {
   try {
@@ -19,6 +20,9 @@ function fmt(d: string) {
 export function ContratoDetailHistorico({ contratoId }: { contratoId: string }) {
   const { data: historico = [], isLoading } = useContratosHistorico(contratoId);
   const { data: comentarios = [], isLoading: isLoadingComentarios } = useContratoComentarios(contratoId);
+  const { data: responsaveis = [] } = useResponsaveis();
+  const nomeDe = (id: string) =>
+    (responsaveis as any[]).find((r) => r.id === id)?.nome ?? "Responsável";
   const eventos = [
     ...(historico as any[]).map((h) => ({ ...h, tipo: "historico" as const })),
     ...(comentarios as any[]).map((c) => ({ ...c, tipo: "comentario" as const })),
@@ -53,6 +57,11 @@ export function ContratoDetailHistorico({ contratoId }: { contratoId: string }) 
                 por {h.autor_nome || "Usuário"}
                 {h.autor_funcao ? ` · ${h.autor_funcao}` : ""}
               </div>
+              {Array.isArray((h as any).destinatarios) && (h as any).destinatarios.length > 0 && (
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Direcionado a: {(h as any).destinatarios.map(nomeDe).join(", ")}
+                </div>
+              )}
             </>
           ) : (
             <>
