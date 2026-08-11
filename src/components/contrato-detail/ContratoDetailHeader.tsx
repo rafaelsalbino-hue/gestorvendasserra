@@ -27,11 +27,28 @@ export function ContratoDetailHeader({ contrato }: { contrato: Contrato }) {
     <div className="flex items-start justify-between gap-4 pb-3">
       <div className="min-w-0 flex-1">
         <h2 className="text-xl font-bold truncate leading-tight">{contrato.cliente}</h2>
-        {contrato.cnpj && (
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {formatCNPJ(contrato.cnpj)}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
+          {contrato.cnpj && (
+            <p className="text-sm text-muted-foreground">{formatCNPJ(contrato.cnpj)}</p>
+          )}
+          {(contrato as any).numero_rpc?.trim() && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary bg-primary/10 rounded px-1.5 py-0.5">
+              RPC {(contrato as any).numero_rpc}
+              <button
+                type="button"
+                aria-label="Copiar número do RPC"
+                title="Copiar número do RPC"
+                onClick={() => {
+                  navigator.clipboard?.writeText(String((contrato as any).numero_rpc));
+                  toast.success("Nº RPC copiado");
+                }}
+                className="opacity-70 hover:opacity-100"
+              >
+                <Copy className="h-3 w-3" />
+              </button>
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-2 mt-2">
           {entidade && (
             <Badge variant="outline" className={`text-xs border ${entBadge}`}>
