@@ -143,6 +143,7 @@ export type Database = {
           autor_nome: string
           contrato_id: string
           created_at: string
+          destinatarios: string[]
           id: string
           is_system: boolean
           texto: string
@@ -153,6 +154,7 @@ export type Database = {
           autor_nome?: string
           contrato_id: string
           created_at?: string
+          destinatarios?: string[]
           id?: string
           is_system?: boolean
           texto: string
@@ -163,6 +165,7 @@ export type Database = {
           autor_nome?: string
           contrato_id?: string
           created_at?: string
+          destinatarios?: string[]
           id?: string
           is_system?: boolean
           texto?: string
@@ -853,6 +856,7 @@ export type Database = {
         | "Backoffice SESI Saúde"
         | "Backoffice SESI Educação"
         | "Backoffice SENAI"
+        | "Supervisor SENAI — Consultoria"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1029,6 +1033,7 @@ export const Constants = {
         "Backoffice SESI Saúde",
         "Backoffice SESI Educação",
         "Backoffice SENAI",
+        "Supervisor SENAI — Consultoria",
       ],
     },
   },
