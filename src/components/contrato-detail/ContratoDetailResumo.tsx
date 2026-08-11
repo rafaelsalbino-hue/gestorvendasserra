@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/contexts/CurrentUserContext";
 import { ContratoDetailTimeline } from "./ContratoDetailTimeline";
 import { ContratoDetailSLA } from "./ContratoDetailSLA";
 import { ContratoDetailAcoes } from "./ContratoDetailAcoes";
+import { ComentarioDestinatarios } from "./ComentarioDestinatarios";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Contrato = Tables<"contratos">;
@@ -61,7 +62,11 @@ export function ContratoDetailResumo({
   const { data: responsaveis = [] } = useResponsaveis();
 
   const [obs, setObs] = useState<string>("");
-  useEffect(() => setObs(""), [c.id]);
+  const [destinatarios, setDestinatarios] = useState<string[]>([]);
+  useEffect(() => {
+    setObs("");
+    setDestinatarios([]);
+  }, [c.id]);
   const dirty = obs.trim().length > 0;
   const savingObs = addComentario.isPending;
 
@@ -77,9 +82,11 @@ export function ContratoDetailResumo({
         texto,
         autor_nome: currentUser?.nome || "Usuário",
         autor_funcao: currentUser?.funcao || "",
+        destinatarios,
         silent: true,
       });
       setObs("");
+      setDestinatarios([]);
       toast.success("Observação registrada nos comentários", {
         description: "SLA da etapa foi reiniciado.",
       });
@@ -168,6 +175,12 @@ export function ContratoDetailResumo({
             onChange={(e) => setObs(e.target.value)}
             placeholder="Registre uma observação nos comentários deste contrato..."
             className="min-h-[80px] resize-y text-sm"
+          />
+          <ComentarioDestinatarios
+            entidade={String(c.entidade ?? "")}
+            agentePjId={c.agente_pj_id}
+            value={destinatarios}
+            onChange={setDestinatarios}
           />
           {dirty && (
             <div className="flex justify-end mt-2">
