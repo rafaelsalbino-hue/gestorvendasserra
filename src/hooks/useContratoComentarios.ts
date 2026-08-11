@@ -23,7 +23,7 @@ export function useContratoComentarios(contratoId: string | undefined) {
 export function useAddComentario() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (comment: { contrato_id: string; texto: string; autor_nome: string; autor_funcao: string; is_system?: boolean; silent?: boolean }) => {
+    mutationFn: async (comment: { contrato_id: string; texto: string; autor_nome: string; autor_funcao: string; is_system?: boolean; silent?: boolean; destinatarios?: string[] }) => {
       if (!comment.contrato_id) throw new Error("ID do processo ausente.");
       if (!comment.texto?.trim()) throw new Error("O comentário não pode ficar em branco.");
       const { data: { user } } = await supabase.auth.getUser();
@@ -35,6 +35,7 @@ export function useAddComentario() {
         autor_funcao: comment.autor_funcao || "",
         is_system: comment.is_system ?? false,
         autor_id: user.id,
+        destinatarios: comment.destinatarios ?? [],
       } as any;
       const { data, error } = await supabase.from("contrato_comentarios").insert(payload).select().single();
       if (error) {
@@ -62,6 +63,7 @@ export function useAddComentario() {
                 autor_id: user?.id ?? null,
                 autor_nome: vars.autor_nome || "Usuário",
                 texto: vars.texto,
+                destinatarios: vars.destinatarios ?? [],
               },
             });
             if (error) throw error;

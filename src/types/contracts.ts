@@ -12,6 +12,7 @@ export type FuncaoResponsavel =
   | "Supervisor SENAI — Lages Cursos de Qualificação"
   | "Supervisor SENAI — Correia Pinto"
   | "Supervisor SENAI — Otacílio Costa"
+  | "Supervisor SENAI — Consultoria"
   // Supervisores SESI Saúde
   | "Supervisor SESI Saúde — SST"
   | "Supervisor SESI Saúde — Promoção de Saúde"
@@ -40,6 +41,7 @@ export const FUNCOES_RESPONSAVEL: FuncaoResponsavel[] = [
   "Supervisor SENAI — Lages Cursos de Qualificação",
   "Supervisor SENAI — Correia Pinto",
   "Supervisor SENAI — Otacílio Costa",
+  "Supervisor SENAI — Consultoria",
   // Supervisores SESI Saúde
   "Supervisor SESI Saúde — SST",
   "Supervisor SESI Saúde — Promoção de Saúde",
@@ -87,6 +89,7 @@ export const ESPECIALIDADES_POR_ENTIDADE: Record<EntidadeAtuacao, string[]> = {
     "Lages Cursos de Qualificação",
     "Correia Pinto",
     "Otacílio Costa",
+    "Consultoria",
   ],
   "SESI Saúde": ["SST", "Promoção de Saúde", "Saúde Assistencial"],
   "SESI Educação": ["ACE", "Maker"],
@@ -200,7 +203,7 @@ export type SubdivisaoSaude = "Promoção de Saúde" | "Saúde Assistencial" | "
 
 export const SUBDIVISIONS_BY_UNIT: Record<Entidade, string[]> = {
   "SESI": ["Contraturno", "ACE"],
-  "SENAI": ["Cursos Técnicos", "Qualificação Profissional", "Aprendizagem"],
+  "SENAI": ["Cursos Técnicos", "Qualificação Profissional", "Aprendizagem", "Consultoria"],
   "SESI Saúde": ["Promoção de Saúde", "Saúde Assistencial", "SST", "NRs"],
   "REDE": ["Demais Serviços Educação", "IEL", "Inovação", "Profissional", "Superior", "Tecnologia"],
 };

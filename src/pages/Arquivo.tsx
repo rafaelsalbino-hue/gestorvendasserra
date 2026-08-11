@@ -255,6 +255,9 @@ export default function ArquivoPage() {
                     </div>
                     <div className="text-xs text-muted-foreground space-y-0.5">
                       <p>Entidade: <span className="text-foreground">{c.entidade}</span></p>
+                      {c.numero_rpc?.trim() && (
+                        <p>Nº RPC: <span className="text-foreground font-semibold">{c.numero_rpc}</span></p>
+                      )}
                       <p>Etapa anterior: <span className="text-foreground">{etapaLabel(c.etapa_atual)}</span></p>
                       {c.servico_produto && <p className="truncate">Serviço: {c.servico_produto}</p>}
                       {Number(c.valor) > 0 && (

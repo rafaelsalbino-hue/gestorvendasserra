@@ -78,10 +78,20 @@ export function KanbanCard({ contrato, onOpen }: Props) {
 
       <div className="flex items-center justify-between gap-2 mb-2">
         <span className="font-medium text-sm tabular-nums">{formatBRL(valor)}</span>
-        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-          <Clock className="h-3 w-3" />
-          {dias}d
-        </span>
+        <div className="flex items-center gap-1.5">
+          {contrato.numero_rpc?.trim() && (
+            <span
+              className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary tabular-nums max-w-[90px] truncate"
+              title={`Nº RPC: ${contrato.numero_rpc}`}
+            >
+              RPC {contrato.numero_rpc}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+            <Clock className="h-3 w-3" />
+            {dias}d
+          </span>
+        </div>
       </div>
 
       <div className="mb-2">
