@@ -48,7 +48,12 @@ export function ContratoArquivos({ contratoId, categoria, label, accept, allowMu
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const list = Array.from(files);
+    let enviados = 0;
     for (const file of list) {
+      if (file.size === 0) {
+        toast({ title: "Arquivo vazio", description: `"${file.name}" não tem conteúdo.`, variant: "destructive" });
+        continue;
+      }
       if (file.size > MAX_BYTES) {
         toast({ title: "Arquivo muito grande", description: `"${file.name}" excede 25 MB.`, variant: "destructive" });
         continue;
