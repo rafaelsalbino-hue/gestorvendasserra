@@ -329,6 +329,7 @@ export function ImportarVisitasDialog({ open, onOpenChange }: Props) {
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) handleFile(f);
+              e.target.value = "";
             }}
           />
           {arquivo && (

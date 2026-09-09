@@ -49,7 +49,10 @@ export function useUploadArquivo() {
 
       const { error: upErr } = await supabase.storage
         .from(BUCKET)
-        .upload(path, file, { upsert: false, contentType: file.type });
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type || "application/octet-stream",
+        });
       if (upErr) throw upErr;
 
       const { data, error } = await supabase
@@ -81,9 +84,14 @@ export function useDeleteArquivo() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (arquivo: { id: string; storage_path: string; contrato_id: string; categoria: ArquivoCategoria }) => {
-      await supabase.storage.from(BUCKET).remove([arquivo.storage_path]);
-      const { error } = await supabase.from("contrato_arquivos" as any).delete().eq("id", arquivo.id);
+      const { error } = await supabase
+        .from("contrato_arquivos" as any)
+        .delete()
+        .eq("id", arquivo.id)
+        .select("id");
       if (error) throw error;
+      const { error: stErr } = await supabase.storage.from(BUCKET).remove([arquivo.storage_path]);
+      if (stErr) throw stErr;
       return arquivo;
     },
     onSuccess: (arquivo) =>
