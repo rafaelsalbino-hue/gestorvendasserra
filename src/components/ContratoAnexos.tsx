@@ -33,6 +33,14 @@ export function ContratoAnexos({ contratoId }: { contratoId: string }) {
   const [pendingDelete, setPendingDelete] = useState<{ id: string; storage_path: string; file_name: string } | null>(null);
 
   const handleFile = (file: File) => {
+    if (file.size === 0) {
+      toast({
+        title: "Arquivo vazio",
+        description: "Selecione um arquivo com conteúdo.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (file.size > MAX_BYTES) {
       toast({
         title: "Arquivo muito grande",

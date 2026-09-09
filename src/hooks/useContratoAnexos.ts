@@ -43,7 +43,10 @@ export function useUploadAnexo() {
 
       const { error: upErr } = await supabase.storage
         .from("contratos-anexos")
-        .upload(path, file, { upsert: false, contentType: file.type });
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type || "application/octet-stream",
+        });
       if (upErr) throw upErr;
 
       const { data, error } = await supabase
@@ -75,9 +78,13 @@ export function useDeleteAnexo() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (anexo: { id: string; storage_path: string; contrato_id: string }) => {
-      await supabase.storage.from("contratos-anexos").remove([anexo.storage_path]);
-      const { error } = await supabase.from("contrato_anexos").delete().eq("id", anexo.id);
+      // Remove primeiro o registro (RLS decide se pode); só então o arquivo físico
+      const { error } = await supabase.from("contrato_anexos").delete().eq("id", anexo.id).select("id");
       if (error) throw error;
+      const { error: stErr } = await supabase.storage
+        .from("contratos-anexos")
+        .remove([anexo.storage_path]);
+      if (stErr) throw stErr;
       return anexo;
     },
     onSuccess: (anexo) =>

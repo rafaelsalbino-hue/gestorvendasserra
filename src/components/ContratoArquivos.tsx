@@ -48,7 +48,12 @@ export function ContratoArquivos({ contratoId, categoria, label, accept, allowMu
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const list = Array.from(files);
+    let enviados = 0;
     for (const file of list) {
+      if (file.size === 0) {
+        toast({ title: "Arquivo vazio", description: `"${file.name}" não tem conteúdo.`, variant: "destructive" });
+        continue;
+      }
       if (file.size > MAX_BYTES) {
         toast({ title: "Arquivo muito grande", description: `"${file.name}" excede 25 MB.`, variant: "destructive" });
         continue;
@@ -69,14 +74,16 @@ export function ContratoArquivos({ contratoId, categoria, label, accept, allowMu
           upload.mutate(
             { contratoId, categoria, file, uploaderNome: currentUser?.nome || "Desconhecido" },
             {
-              onSuccess: () => resolve(),
+              onSuccess: () => { enviados += 1; resolve(); },
               onError: (e: any) => { toast({ title: "Erro no upload", description: e.message, variant: "destructive" }); reject(e); },
             }
           );
         });
       } catch { /* já notificado */ }
     }
-    toast({ title: "Upload concluído" });
+    if (enviados > 0) {
+      toast({ title: enviados === 1 ? "Arquivo enviado!" : `${enviados} arquivos enviados!` });
+    }
   };
 
   const handleDownload = async (arq: any) => {
