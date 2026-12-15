@@ -811,6 +811,7 @@ export type Database = {
       is_backoffice: { Args: { _user_id: string }; Returns: boolean }
       is_coordenador: { Args: { _user_id: string }; Returns: boolean }
       is_gestor: { Args: { _user_id: string }; Returns: boolean }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_supervisor: { Args: { _user_id: string }; Returns: boolean }
       is_vendedor: { Args: { _user_id: string }; Returns: boolean }
       pode_lancar_etapa: {
