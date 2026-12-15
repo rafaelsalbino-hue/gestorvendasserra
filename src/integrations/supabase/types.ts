@@ -27,6 +27,7 @@ export type Database = {
           user_id: string | null
           user_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -65,6 +66,7 @@ export type Database = {
           uploaded_by: string | null
           uploader_nome: string
         }
+        ComputedFields: never
         Insert: {
           contrato_id: string
           created_at?: string
@@ -110,6 +112,7 @@ export type Database = {
           uploaded_by: string | null
           uploader_nome: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           contrato_id: string
@@ -148,6 +151,7 @@ export type Database = {
           is_system: boolean
           texto: string
         }
+        ComputedFields: never
         Insert: {
           autor_funcao?: string
           autor_id?: string | null
@@ -248,6 +252,7 @@ export type Database = {
           valor_final_proposta: number | null
           valor_total_contrato: number | null
         }
+        ComputedFields: never
         Insert: {
           abertura_chamado?: string
           acao_esperada?: string | null
@@ -404,6 +409,7 @@ export type Database = {
           valor_anterior: string | null
           valor_novo: string | null
         }
+        ComputedFields: never
         Insert: {
           campo: string
           contrato_id: string
@@ -447,6 +453,7 @@ export type Database = {
           pode_editar: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           etapa: Database["public"]["Enums"]["etapa_contrato"]
@@ -482,6 +489,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           contrato_id: string
           created_at?: string
@@ -528,6 +536,7 @@ export type Database = {
           rota: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           canal: string
@@ -563,6 +572,7 @@ export type Database = {
           titulo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contrato_id?: string | null
           created_at?: string
@@ -599,6 +609,7 @@ export type Database = {
           origem: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           contrato_id?: string | null
           created_at?: string
@@ -647,6 +658,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -695,6 +707,7 @@ export type Database = {
           user_id: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           created_at?: string
@@ -735,6 +748,7 @@ export type Database = {
           name: string
           unit_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -758,6 +772,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
